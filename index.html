@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>우리 반 학용품 체크</title>
+
+  <!-- 웹 폰트: Pretendard -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['"Pretendard Variable"', 'Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'sans-serif'] },
+          colors: {
+            ink:    { DEFAULT: '#1E2A4A', deep: '#111A33', soft: '#5B6787', mute: '#8E98B3' },
+            pencil: { DEFAULT: '#FFC83D', deep: '#D9A000', soft: '#FFF5D6' },
+            mint:   { DEFAULT: '#14A37F', deep: '#0B7A5E', soft: '#E4F6EF' },
+            coral:  { DEFAULT: '#E5484D', deep: '#B5303A', soft: '#FDEDED' },
+            paper:  '#F5F7FB',
+            line:   '#E1E6F0'
+          }
+        }
+      }
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@1.93.0/dist/umd/lucide.min.js"></script>
+
+  <style>
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+      word-break: keep-all;
+      background-color: #F5F7FB;
+      background-image:
+        linear-gradient(#E8ECF4 1px, transparent 1px),
+        linear-gradient(90deg, #E8ECF4 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+    .tnum { font-variant-numeric: tabular-nums; }
+    @keyframes stamp { 0% { transform: rotate(-14deg) scale(1.6); opacity: 0; } 70% { transform: rotate(-14deg) scale(.92); opacity: 1; } 100% { transform: rotate(-14deg) scale(1); } }
+    .stamp-in { animation: stamp .22s ease-out; }
+    @keyframes rise { from { transform: translate(-50%, 12px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
+    .toast-in { animation: rise .18s ease-out; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spin { animation: spin .8s linear infinite; }
+    @media (prefers-reduced-motion: reduce) { .stamp-in, .toast-in, .spin { animation: none; } }
+    input::placeholder, textarea::placeholder { color: #AEB6CA; }
+    svg.lucide { flex-shrink: 0; }
+  </style>
+</head>
+
+<body class="min-h-screen text-ink text-[17px] sm:text-lg leading-relaxed">
+<div class="max-w-5xl mx-auto px-4 sm:px-6 pt-6 sm:pt-10 pb-16">
+
+  <!-- ───────── 헤더 ───────── -->
+  <header class="flex flex-col md:flex-row md:items-end md:justify-between gap-5 mb-7 sm:mb-9">
+    <div class="flex items-center gap-4">
+      <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-pencil border-b-4 border-pencil-deep flex items-center justify-center rotate-[-4deg]">
+        <i data-lucide="pencil-line" class="w-7 h-7 sm:w-8 sm:h-8 text-ink" stroke-width="2.4"></i>
+      </div>
+      <div>
+        <h1 class="text-[26px] sm:text-[34px] font-extrabold tracking-[-0.02em] leading-tight">우리 반 학용품 체크</h1>
+        <p id="today-label" class="text-ink-soft text-base font-medium mt-0.5"></p>
+      </div>
+    </div>
+
+    <nav class="grid grid-cols-3 gap-1.5 p-1.5 bg-white rounded-2xl ring-1 ring-line shadow-[0_6px_20px_-12px_rgba(30,42,74,.35)] md:min-w-[460px]" role="tablist">
+      <button type="button" class="tab-btn" data-tab="student" role="tab"><i data-lucide="backpack" class="w-5 h-5"></i><span>학생 체크</span></button>
+      <button type="button" class="tab-btn" data-tab="parent" role="tab"><i data-lucide="users" class="w-5 h-5"></i><span>학부모 조회</span></button>
+      <button type="button" class="tab-btn" data-tab="teacher" role="tab"><i data-lucide="school" class="w-5 h-5"></i><span>교사 관리</span></button>
+    </nav>
+  </header>
+
+  <!-- ═════════════ 학생 체크 모드 ═════════════ -->
+  <section id="view-student" class="hidden">
+    <div id="student-login" class="max-w-[440px] mx-auto bg-white rounded-[28px] ring-1 ring-line shadow-[0_18px_50px_-24px_rgba(30,42,74,.45)] overflow-hidden">
+      <div class="h-2 bg-pencil"></div>
+      <div class="p-7 sm:p-9">
+        <h2 class="text-2xl sm:text-[28px] font-extrabold tracking-[-0.02em]">내 학용품 체크하기</h2>
+        <p class="text-ink-soft mt-1.5">이름과 생일 4자리를 입력하면 내 체크 화면이 열려요.</p>
+        <form id="student-login-form" class="mt-7 space-y-5" autocomplete="off">
+          <label class="block">
+            <span class="text-base font-bold">내 이름</span>
+            <input id="st-name" type="text" maxlength="20" placeholder="김민준"
+                   class="mt-2 w-full h-14 rounded-xl bg-paper ring-1 ring-line px-4 text-xl font-semibold focus:bg-white focus:ring-2 focus:ring-ink outline-none transition">
+          </label>
+          <label class="block">
+            <span class="text-base font-bold">생년월일 4자리</span>
+            <input id="st-code" type="text" inputmode="numeric" maxlength="4" placeholder="0315"
+                   class="code-input tnum mt-2 w-full h-14 rounded-xl bg-paper ring-1 ring-line px-4 text-xl font-semibold tracking-[0.35em] focus:bg-white focus:ring-2 focus:ring-ink outline-none transition">
+            <span class="block mt-1.5 text-sm text-ink-mute">3월 15일생이면 0315</span>
+          </label>
+          <button type="submit"
+                  class="w-full h-16 rounded-xl inline-flex items-center justify-center gap-2.5 text-xl font-bold text-white bg-ink border-b-4 border-ink-deep hover:bg-[#27355C] active:translate-y-1 active:border-b-0 transition-all duration-75 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-pencil">
+            <i data-lucide="lock-keyhole-open" class="w-6 h-6"></i>내 체크 화면 열기
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <div id="student-check" class="hidden">
+      <div class="sticky top-3 z-20 bg-white/95 backdrop-blur rounded-[22px] ring-1 ring-line shadow-[0_10px_30px_-18px_rgba(30,42,74,.5)] p-4 sm:p-5">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-12 h-12 shrink-0 rounded-full bg-pencil-soft ring-2 ring-pencil flex items-center justify-center">
+              <i data-lucide="user-round" class="w-6 h-6 text-ink"></i>
+            </div>
+            <h2 class="text-lg sm:text-[26px] font-extrabold tracking-[-0.02em] leading-snug">[<span id="st-title-name"></span> 학생] 학용품 체크</h2>
+          </div>
+          <button type="button" id="st-logout"
+                  class="shrink-0 h-11 px-3.5 sm:px-4 rounded-xl inline-flex items-center gap-1.5 text-[15px] font-bold text-ink bg-white ring-1 ring-line border-b-4 border-line hover:bg-paper active:translate-y-1 active:border-b-0 transition-all duration-75">
+            <i data-lucide="repeat" class="w-4 h-4"></i><span class="hidden sm:inline">다른 학생으로 전환</span><span class="sm:hidden">전환</span>
+          </button>
+        </div>
+        <div class="mt-4 flex items-center gap-3">
+          <div class="flex-1 h-3 rounded-full bg-paper ring-1 ring-line overflow-hidden">
+            <div id="st-bar" class="h-full rounded-full bg-pencil transition-[width] duration-300" style="width:0%"></div>
+          </div>
+          <span class="tnum text-base font-bold whitespace-nowrap">챙긴 물건 <span id="st-count">0 / 0</span></span>
+        </div>
+      </div>
+
+      <p class="mt-5 mb-3 text-ink-soft text-base sm:text-lg">가방에 있는 물건의 카드를 눌러 도장을 찍어 주세요. 한 번 더 누르면 도장이 지워져요.</p>
+      <div id="st-items" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4"></div>
+
+      <div class="sticky bottom-4 z-20 mt-7">
+        <button type="button" id="st-submit"
+                class="w-full h-[68px] rounded-2xl inline-flex items-center justify-center gap-2.5 text-xl sm:text-[22px] font-extrabold text-white bg-ink border-b-4 border-ink-deep hover:bg-[#27355C] active:translate-y-1 active:border-b-0 transition-all duration-75 shadow-[0_16px_30px_-14px_rgba(17,26,51,.7)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-pencil">
+          <i data-lucide="send" class="w-6 h-6"></i>체크 결과 제출하기
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════════ 학부모 조회 모드 ═════════════ -->
+  <section id="view-parent" class="hidden">
+    <div class="max-w-[440px] mx-auto bg-white rounded-[28px] ring-1 ring-line shadow-[0_18px_50px_-24px_rgba(30,42,74,.45)] overflow-hidden">
+      <div class="h-2 bg-mint"></div>
+      <div class="p-7 sm:p-9">
+        <h2 class="text-2xl sm:text-[28px] font-extrabold tracking-[-0.02em]">우리 아이 준비물 확인</h2>
+        <p class="text-ink-soft mt-1.5">가장 최근에 점검한 결과를 보여 드려요.</p>
+        <form id="parent-form" class="mt-7 space-y-5" autocomplete="off">
+          <label class="block">
+            <span class="text-base font-bold">학생 이름</span>
+            <input id="pa-name" type="text" maxlength="20" placeholder="김민준"
+                   class="mt-2 w-full h-14 rounded-xl bg-paper ring-1 ring-line px-4 text-xl font-semibold focus:bg-white focus:ring-2 focus:ring-ink outline-none transition">
+          </label>
+          <label class="block">
+            <span class="text-base font-bold">생년월일 4자리 인증코드</span>
+            <input id="pa-code" type="text" inputmode="numeric" maxlength="4" placeholder="0315"
+                   class="code-input tnum mt-2 w-full h-14 rounded-xl bg-paper ring-1 ring-line px-4 text-xl font-semibold tracking-[0.35em] focus:bg-white focus:ring-2 focus:ring-ink outline-none transition">
+            <span class="block mt-1.5 text-sm text-ink-mute">3월 15일생이면 0315</span>
+          </label>
+          <button type="submit"
+                  class="w-full h-16 rounded-xl inline-flex items-center justify-center gap-2.5 text-xl font-bold text-white bg-ink border-b-4 border-ink-deep hover:bg-[#27355C] active:translate-y-1 active:border-b-0 transition-all duration-75 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-pencil">
+            <i data-lucide="search" class="w-6 h-6"></i>점검 결과 조회
+          </button>
+        </form>
+      </div>
+    </div>
+    <div id="parent-result" class="max-w-3xl mx-auto mt-7 space-y-5"></div>
+  </section>
+
+  <!-- ═════════════ 교사 관리 모드 ═════════════ -->
+  <section id="view-teacher" class="hidden">
+    <div id="teacher-login" class="max-w-[440px] mx-auto bg-white rounded-[28px] ring-1 ring-line shadow-[0_18px_50px_-24px_rgba(30,42,74,.45)] overflow-hidden">
+      <div class="h-2 bg-ink"></div>
+      <div class="p-7 sm:p-9">
+        <h2 class="text-2xl sm:text-[28px] font-extrabold tracking-[-0.02em]">교사 관리 모드</h2>
+        <p class="text-ink-soft mt-1.5">관리 비밀번호를 입력해 주세요.</p>
+        <form id="teacher-login-form" class="mt-7 space-y-5" autocomplete="off">
+          <input id="tc-pw" type="password" placeholder="비밀번호" aria-label="교사 비밀번호"
+                 class="w-full h-14 rounded-xl bg-paper ring-1 ring-line px-4 text-xl font-semibold focus:bg-white focus:ring-2 focus:ring-ink outline-none transition">
+          <button type="submit"
+                  class="w-full h-16 rounded-xl inline-flex items-center justify-center gap-2.5 text-xl font-bold text-white bg-ink border-b-4 border-ink-deep hover:bg-[#27355C] active:translate-y-1 active:border-b-0 transition-all duration-75 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-pencil">
+            <i data-lucide="log-in" class="w-6 h-6"></i>관리 화면 열기
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <div id="teacher-main" class="hidden">
+      <!-- 교사 메뉴 -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+        <div class="grid grid-cols-3 gap-1.5 p-1.5 bg-white rounded-2xl ring-1 ring-line sm:min-w-[460px]" role="tablist">
+          <button type="button" class="pane-btn" data-pane="input"><i data-lucide="clipboard-pen" class="w-5 h-5"></i><span>점검 입력</span></button>
+          <button type="button" class="pane-btn" data-pane="status"><i data-lucide="chart-no-axes-column" class="w-5 h-5"></i><span>점검 현황</span></button>
+          <button type="button" class="pane-btn" data-pane="settings"><i data-lucide="settings-2" class="w-5 h-5"></i><span>설정</span></button>
+        </div>
+        <div class="flex gap-2 self-end sm:self-auto">
+          <button type="button" id="tc-refresh"
+                  class="h-11 px-4 rounded-xl inline-flex items-center gap-1.5 text-[15px] font-bold text-ink bg-white ring-1 ring-line border-b-4 border-line hover:bg-paper active:translate-y-1 active:border-b-0 transition-all duration-75">
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i>새로고침</button>
+          <button type="button" id="tc-logout"
+                  class="h-11 px-4 rounded-xl inline-flex items-center gap-1.5 text-[15px] font-bold text-ink bg-white ring-1 ring-line border-b-4 border-line hover:bg-paper active:translate-y-1 active:border-b-0 transition-all duration-75">
+            <i data-lucide="log-out" class="w-4 h-4"></i>로그아웃</button>
+        </div>
+      </div>
+
+      <!-- ───── 점검 입력 ───── -->
+      <div id="pane-input" class="space-y-5">
+        <div class="bg-white rounded-[24px] ring-1 ring-line p-5 sm:p-6">
+          <div class="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 class="text-xl sm:text-[22px] font-extrabold tracking-[-0.01em]">학생 선택</h2>
+              <p class="text-ink-soft text-base mt-0.5">입력할 학생을 누르세요. 오늘 입력한 학생에는 초록 표시가 붙어요.</p>
+            </div>
+            <p class="tnum text-base font-bold">오늘 입력 <span id="roster-count">0 / 0</span>명</p>
+          </div>
+          <div id="roster" class="mt-4 grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-7 gap-2"></div>
+        </div>
+
+        <div id="entry-empty" class="bg-white/80 rounded-[24px] ring-1 ring-dashed ring-line p-10 text-center text-ink-soft">
+          위에서 학생을 고르면 학용품 체크 화면이 열려요.
+        </div>
+
+        <div id="entry" class="hidden">
+          <div class="sticky top-3 z-20 bg-white/95 backdrop-blur rounded-[22px] ring-1 ring-line shadow-[0_10px_30px_-18px_rgba(30,42,74,.5)] p-4 sm:p-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-12 h-12 shrink-0 rounded-full bg-pencil-soft ring-2 ring-pencil flex items-center justify-center">
+                  <span id="entry-no" class="tnum text-base font-extrabold"></span>
+                </div>
+                <div class="min-w-0">
+                  <h2 class="text-lg sm:text-[24px] font-extrabold tracking-[-0.02em] leading-snug">[<span id="entry-name"></span> 학생] 학용품 점검</h2>
+                  <p id="entry-note" class="text-sm text-ink-soft"></p>
+                </div>
+              </div>
+              <div class="flex gap-2">
+                <button type="button" id="bulk-on"
+                        class="h-11 px-3.5 rounded-xl inline-flex items-center gap-1.5 text-[15px] font-bold text-mint-deep bg-mint-soft ring-1 ring-mint/30 border-b-4 border-mint/40 hover:bg-[#d6f1e7] active:translate-y-1 active:border-b-0 transition-all duration-75">
+                  <i data-lucide="check-check" class="w-4 h-4"></i>일괄 체크</button>
+                <button type="button" id="bulk-off"
+                        class="h-11 px-3.5 rounded-xl inline-flex items-center gap-1.5 text-[15px] font-bold text-coral-deep bg-white ring-1 ring-coral/30 border-b-4 border-coral/30 hover:bg-coral-soft active:translate-y-1 active:border-b-0 transition-all duration-75">
+                  <i data-lucide="eraser" class="w-4 h-4"></i>일괄 해제</button>
+              </div>
+            </div>
+            <div class="mt-4 flex items-center gap-3">
+              <div class="flex-1 h-3 rounded-full bg-paper ring-1 ring-line overflow-hidden">
+                <div id="entry-bar" class="h-full rounded-full bg-pencil transition-[width] duration-300" style="width:0%"></div>
+              </div>
+              <span class="tnum text-base font-bold whitespace-nowrap">있음 <span id="entry-count">0 / 0</span></span>
+            </div>
+          </div>
+
+          <p class="mt-5 mb-3 text-ink-soft text-base sm:text-lg">카드를 누르면 있음(도장)과 없음이 바뀌어요. 대부분 챙겼다면 일괄 체크 후 없는 물건만 누르면 빨라요.</p>
+          <div id="entry-items" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4"></div>
+
+          <div class="sticky bottom-4 z-20 mt-7 grid grid-cols-[1fr_1.6fr] gap-3">
+            <button type="button" id="entry-save"
+                    class="h-[64px] rounded-2xl inline-flex items-center justify-center gap-2 text-lg sm:text-xl font-bold text-ink bg-white ring-1 ring-line border-b-4 border-line hover:bg-paper active:translate-y-1 active:border-b-0 transition-all duration-75 shadow-[0_16px_30px_-16px_rgba(17,26,51,.45)]">
+              <i data-lucide="save" class="w-5 h-5"></i>저장</button>
+            <button type="button" id="entry-save-next"
+                    class="h-[64px] rounded-2xl inline-flex items-center justify-center gap-2 text-lg sm:text-xl font-extrabold text-white bg-ink border-b-4 border-ink-deep hover:bg-[#27355C] active:translate-y-1 active:border-b-0 transition-all duration-75 shadow-[0_16px_30px_-14px_rgba(17,26,51,.7)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-pencil">
+              <i data-lucide="skip-forward" class="w-5 h-5"></i>저장하고 다음 학생</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ───── 점검 현황 ───── -->
+      <div id="pane-status" class="hidden space-y-6">
+        <div class="bg-white rounded-[24px] ring-1 ring-line shadow-[0_12px_40px_-26px_rgba(30,42,74,.5)] overflow-hidden">
+          <div class="p-5 sm:p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-2xl sm:text-[28px] font-extrabold tracking-[-0.02em]">학급 점검 현황</h2>
+              <p class="text-ink-soft text-base mt-1">학생마다 가장 최근에 입력한 기록을 보여 줘요.</p>
+            </div>
+            <button type="button" id="tc-filter"></button>
+          </div>
+          <div id="tc-stats" class="grid grid-cols-2 md:grid-cols-4 border-y border-line bg-paper/60"></div>
+          <div id="tc-cards" class="md:hidden divide-y divide-line"></div>
+          <div class="hidden md:block overflow-x-auto">
+            <table class="w-full min-w-[680px] text-left">
+              <thead>
+                <tr class="text-sm font-semibold text-ink-mute">
+                  <th class="py-3 pl-5 sm:pl-7 pr-2 w-16">번호</th>
+                  <th class="py-3 px-2 w-28">이름</th>
+                  <th class="py-3 px-2 w-52">점검 여부</th>
+                  <th class="py-3 px-2">미소지 항목</th>
+                  <th class="py-3 pr-5 sm:pr-7 pl-2 w-24 text-right">안내</th>
+                </tr>
+              </thead>
+              <tbody id="tc-table" class="divide-y divide-line"></tbody>
+            </table>
+          </div>
+          <div id="tc-shortage" class="px-5 sm:px-7 pb-6"></div>
+        </div>
+
+        <div class="bg-white rounded-[24px] ring-1 ring-line p-5 sm:p-7">
+          <div class="flex items-start gap-3">
+            <div class="w-11 h-11 shrink-0 rounded-xl bg-pencil-soft flex items-center justify-center"><i data-lucide="notebook-pen" class="w-5 h-5 text-ink"></i></div>
+            <div>
+              <h3 class="text-xl sm:text-[22px] font-extrabold tracking-[-0.01em]">알림장 안내 문구</h3>
+              <p class="text-ink-soft text-base mt-0.5">부족한 물품이 있는 학생만 모아 문구를 만들어요. 고친 뒤 복사해도 돼요.</p>
+            </div>
+          </div>
+          <textarea id="tc-notice" rows="7" aria-label="알림장 안내 문구"
+                    class="mt-5 w-full rounded-xl bg-pencil-soft/60 ring-1 ring-pencil/60 p-4 text-base sm:text-[17px] leading-[1.75] focus:bg-white focus:ring-2 focus:ring-pencil-deep outline-none"
+                    placeholder="'문구 만들기'를 누르면 여기에 안내 문구가 채워져요."></textarea>
+          <div class="mt-3 grid grid-cols-2 gap-3">
+            <button type="button" id="tc-make-notice"
+                    class="h-14 rounded-xl inline-flex items-center justify-center gap-2 font-bold text-ink bg-white ring-1 ring-line border-b-4 border-line hover:bg-paper active:translate-y-1 active:border-b-0 transition-all duration-75">
+              <i data-lucide="sparkles" class="w-5 h-5"></i>문구 만들기</button>
+            <button type="button" id="tc-copy-notice"
+                    class="h-14 rounded-xl inline-flex items-center justify-center gap-2 font-bold text-ink bg-pencil border-b-4 border-pencil-deep hover:brightness-105 active:translate-y-1 active:border-b-0 transition-all duration-75">
+              <i data-lucide="copy" class="w-5 h-5"></i>문구 복사하기</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ───── 설정 ───── -->
+      <div id="pane-settings" class="hidden grid md:grid-cols-2 gap-6 items-start">
+        <div class="bg-white rounded-[24px] ring-1 ring-line p-5 sm:p-7">
+          <div class="flex items-start gap-3">
+            <div class="w-11 h-11 shrink-0 rounded-xl bg-mint-soft flex items-center justify-center"><i data-lucide="list-checks" class="w-5 h-5 text-mint-deep"></i></div>
+            <div>
+              <h3 class="text-xl sm:text-[22px] font-extrabold tracking-[-0.01em]">학용품 목록</h3>
+              <p class="text-ink-soft text-base mt-0.5">사용 중인 항목만 점검 입력 화면에 나와요.</p>
+            </div>
+          </div>
+          <form id="tc-add-form" class="mt-5 flex gap-2" autocomplete="off">
+            <input id="tc-new-item" type="text" maxlength="30" placeholder="새 학용품 이름" aria-label="새 학용품 이름"
+                   class="flex-1 min-w-0 h-12 rounded-xl bg-paper ring-1 ring-line px-4 font-semibold focus:bg-white focus:ring-2 focus:ring-ink outline-none">
+            <button type="submit"
+                    class="shrink-0 h-12 px-4 rounded-xl inline-flex items-center gap-1.5 font-bold text-white bg-ink border-b-4 border-ink-deep hover:bg-[#27355C] active:translate-y-1 active:border-b-0 transition-all duration-75">
+              <i data-lucide="plus" class="w-5 h-5"></i>추가</button>
+          </form>
+          <div id="tc-items" class="mt-4 divide-y divide-line max-h-[560px] overflow-y-auto -mx-1 px-1"></div>
+        </div>
+
+        <div class="bg-white rounded-[24px] ring-1 ring-line p-5 sm:p-7">
+          <div class="flex items-start gap-3">
+            <div class="w-11 h-11 shrink-0 rounded-xl bg-coral-soft flex items-center justify-center"><i data-lucide="key-round" class="w-5 h-5 text-coral-deep"></i></div>
+            <div>
+              <h3 class="text-xl sm:text-[22px] font-extrabold tracking-[-0.01em]">교사 관리 비밀번호 변경</h3>
+              <p class="text-ink-soft text-base mt-0.5">바꾸면 '설정' 시트에 바로 반영돼요. 처음 비밀번호 1234는 꼭 바꿔 주세요.</p>
+            </div>
+          </div>
+          <form id="tc-pw-form" class="mt-5 space-y-3" autocomplete="off">
+            <input id="pw-cur" type="password" placeholder="현재 비밀번호" aria-label="현재 비밀번호"
+                   class="w-full h-12 rounded-xl bg-paper ring-1 ring-line px-4 font-semibold focus:bg-white focus:ring-2 focus:ring-ink outline-none">
+            <input id="pw-new" type="password" placeholder="새 비밀번호 (4자 이상)" aria-label="새 비밀번호"
+                   class="w-full h-12 rounded-xl bg-paper ring-1 ring-line px-4 font-semibold focus:bg-white focus:ring-2 focus:ring-ink outline-none">
+            <input id="pw-conf" type="password" placeholder="새 비밀번호 확인" aria-label="새 비밀번호 확인"
+                   class="w-full h-12 rounded-xl bg-paper ring-1 ring-line px-4 font-semibold focus:bg-white focus:ring-2 focus:ring-ink outline-none">
+            <button type="submit"
+                    class="w-full h-14 rounded-xl inline-flex items-center justify-center gap-2 font-bold text-white bg-ink border-b-4 border-ink-deep hover:bg-[#27355C] active:translate-y-1 active:border-b-0 transition-all duration-75">
+              <i data-lucide="key-round" class="w-5 h-5"></i>비밀번호 변경</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <p class="text-center text-sm text-ink-mute mt-12">다른 탭으로 넘어가면 이전 화면의 이름과 기록은 자동으로 지워져요.</p>
+</div>
+
+<!-- ───────── 확인 모달 ───────── -->
+<div id="modal" class="hidden fixed inset-0 z-40 bg-ink-deep/50 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-4" role="dialog" aria-modal="true">
+  <div class="bg-white rounded-[26px] p-6 sm:p-7 max-w-md w-full shadow-2xl">
+    <h3 id="modal-title" class="text-[22px] font-extrabold tracking-[-0.02em]"></h3>
+    <div id="modal-body" class="mt-3 text-ink-soft text-base sm:text-lg"></div>
+    <div class="mt-6 grid grid-cols-2 gap-3">
+      <button type="button" id="modal-cancel"
+              class="h-14 rounded-xl font-bold text-ink bg-white ring-1 ring-line border-b-4 border-line hover:bg-paper active:translate-y-1 active:border-b-0 transition-all duration-75"></button>
+      <button type="button" id="modal-ok"
+              class="h-14 rounded-xl font-bold text-white bg-ink border-b-4 border-ink-deep hover:bg-[#27355C] active:translate-y-1 active:border-b-0 transition-all duration-75"></button>
+    </div>
+  </div>
+</div>
+
+<!-- ───────── 로딩 ───────── -->
+<div id="loading" class="hidden fixed inset-0 z-50 bg-paper/75 backdrop-blur-sm flex flex-col items-center justify-center gap-4">
+  <div class="w-12 h-12 rounded-full border-[5px] border-line border-t-ink spin"></div>
+  <p id="loading-text" class="font-semibold text-ink-soft"></p>
+</div>
+
+<!-- ───────── 토스트 ───────── -->
+<div id="toast" class="hidden" role="status" aria-live="polite"></div>
+
+<script>
+/* ============================================================
+ *  공통
+ * ============================================================ */
+/* ★ GitHub Pages 등 구글 밖에 올릴 때만 채우세요: Apps Script 웹 앱 주소(…/exec)
+ *   구글 웹 앱으로 열 때는 비워 둬도 되고, 채워 둬도 상관없어요. */
+const API_URL = 'https://script.google.com/macros/s/AKfycbzZFVo41NoHow303zM0-w_pejKh5xhhbtq4Xtc1-7U-7MgnADVsCJR-EF7DYso7FI4t/exec';
+
+const PRESS = 'border-b-4 active:translate-y-1 active:border-b-0 transition-all duration-75 select-none focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-pencil';
+const TAB_BASE = 'h-14 rounded-xl flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2 text-[13px] sm:text-base font-bold ' + PRESS;
+const TAB_ON = 'bg-ink text-white border-ink-deep';
+const TAB_OFF = 'bg-transparent text-ink-soft border-transparent hover:bg-paper hover:text-ink';
+
+const state = {
+  tab: '', pane: 'input', parentNotice: '',
+  student: null, items: [], checks: {},
+  token: null, dash: null, onlyMissing: false,
+  sel: -1, draft: {}
+};
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ico = (name, cls) => `<i data-lucide="${name}" class="${cls || 'w-5 h-5'}"></i>`;
+function drawIcons() { if (window.lucide) lucide.createIcons({ attrs: { 'stroke-width': 2.2 } }); }
+
+const IN_GAS = typeof google !== 'undefined' && !!(google.script && google.script.run);
+
+function call(fn, args) {
+  // 1) 구글 웹 앱 안에서 열렸을 때
+  if (IN_GAS) {
+    return new Promise((resolve, reject) => {
+      google.script.run.withSuccessHandler(resolve).withFailureHandler(reject)[fn](...args);
+    });
+  }
+  // 2) GitHub Pages 등 외부 주소에서 열렸을 때: 웹 앱(doPost)과 직접 통신
+  if (!API_URL) return Promise.reject(new Error('Index.html의 API_URL에 웹 앱 주소를 넣어 주세요.'));
+  return fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // 이렇게 보내야 브라우저 사전 확인(CORS) 없이 전달돼요
+    body: JSON.stringify({ fn: fn, args: args }),
+    redirect: 'follow'
+  }).then(r => {
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    return r.json();
+  });
+}
+
+async function api(fn, args, loadingText) {
+  showLoading(loadingText || '잠시만 기다려 주세요');
+  try { return await call(fn, args || []); }
+  catch (e) { toast('서버에 연결하지 못했어요. ' + (e && e.message ? e.message : ''), 'error'); return null; }
+  finally { hideLoading(); }
+}
+
+function showLoading(text) { $('loading-text').textContent = text; $('loading').classList.remove('hidden'); }
+function hideLoading() { $('loading').classList.add('hidden'); }
+
+let toastTimer = null;
+function toast(msg, type) {
+  const t = { ok: ['bg-ink', 'circle-check', 'text-pencil'], error: ['bg-coral-deep', 'circle-alert', 'text-white'], info: ['bg-ink', 'info', 'text-white/80'] }[type || 'ok'];
+  const el = $('toast');
+  el.className = `fixed left-1/2 bottom-28 z-50 w-max max-w-[92vw] pl-4 pr-5 py-3.5 rounded-2xl text-white font-semibold shadow-2xl text-base flex items-center gap-2.5 toast-in ${t[0]}`;
+  el.style.transform = 'translateX(-50%)';
+  el.innerHTML = `${ico(t[1], 'w-5 h-5 ' + t[2])}<span>${esc(msg)}</span>`;
+  drawIcons();
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+}
+
+function confirmModal(title, bodyHtml, okText, cancelText) {
+  return new Promise(resolve => {
+    $('modal-title').textContent = title;
+    $('modal-body').innerHTML = bodyHtml;
+    $('modal-ok').textContent = okText || '확인';
+    $('modal-cancel').textContent = cancelText || '취소';
+    $('modal').classList.remove('hidden');
+    $('modal-ok').focus();
+    const done = v => {
+      $('modal').classList.add('hidden');
+      $('modal-ok').onclick = $('modal-cancel').onclick = null;
+      resolve(v);
+    };
+    $('modal-ok').onclick = () => done(true);
+    $('modal-cancel').onclick = () => done(false);
+  });
+}
+
+/** GAS 웹 앱(iframe)에서도 동작하도록 execCommand 우선, 실패 시 Clipboard API */
+function copyText(text) {
+  if (!text) { toast('복사할 내용이 없어요.', 'error'); return; }
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.setAttribute('readonly', '');
+  ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;';
+  document.body.appendChild(ta);
+  ta.select();
+  ta.setSelectionRange(0, text.length);
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+  document.body.removeChild(ta);
+  const done = '복사했어요. 원하는 곳에 붙여 넣으세요.';
+  const blocked = '복사가 막혀 있어요. 글상자를 길게 눌러 직접 복사해 주세요.';
+  if (ok) return toast(done);
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => toast(done)).catch(() => toast(blocked, 'error'));
+  } else toast(blocked, 'error');
+}
+
+/* ============================================================
+ *  탭 전환
+ * ============================================================ */
+function switchTab(tab) {
+  if (state.tab && state.tab !== tab) clearPrivate(state.tab);
+  state.tab = tab;
+  document.querySelectorAll('.tab-btn').forEach(b => {
+    const on = b.dataset.tab === tab;
+    b.className = `tab-btn ${TAB_BASE} ${on ? TAB_ON : TAB_OFF}`;
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  ['student', 'parent', 'teacher'].forEach(t => $('view-' + t).classList.toggle('hidden', t !== tab));
+}
+
+function clearPrivate(tab) {
+  if (tab === 'student') studentLogout();
+  if (tab === 'parent') clearParent();
+  if (tab === 'teacher') teacherLogout();
+}
+
+function switchPane(pane) {
+  state.pane = pane;
+  document.querySelectorAll('.pane-btn').forEach(b => {
+    const on = b.dataset.pane === pane;
+    b.className = `pane-btn ${TAB_BASE} ${on ? TAB_ON : TAB_OFF}`;
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  ['input', 'status', 'settings'].forEach(p => $('pane-' + p).classList.toggle('hidden', p !== pane));
+  if (pane === 'status' && state.dash) { renderStats(); renderTable(); }
+  drawIcons();
+}
+
+/* ============================================================
+ *  학생 체크 모드
+ * ============================================================ */
+async function studentLogin(e) {
+  e.preventDefault();
+  const name = $('st-name').value.trim();
+  const code = $('st-code').value.trim();
+  if (!name) return toast('이름을 입력해 주세요.', 'error');
+  if (!/^\d{4}$/.test(code)) return toast('생년월일은 숫자 4자리로 입력해 주세요.', 'error');
+
+  const res = await api('verifyStudentForCheck', [name, code], '내 정보를 확인하고 있어요');
+  if (!res) return;
+  if (!res.ok) return toast(res.message, 'error');
+
+  state.student = { name: res.name, code };
+  state.items = res.items;
+  state.checks = {};
+  res.items.forEach(i => { state.checks[i] = false; });
+
+  $('st-title-name').textContent = res.name;
+  $('student-login').classList.add('hidden');
+  $('student-check').classList.remove('hidden');
+  renderStudentItems();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderStudentItems(stampIdx) {
+  $('st-items').innerHTML = state.items.map((item, idx) => itemCard(item, idx, state.checks[item], stampIdx)).join('');
+  const total = state.items.length;
+  const have = state.items.filter(i => state.checks[i]).length;
+  $('st-count').textContent = `${have} / ${total}`;
+  $('st-bar').style.width = total ? `${Math.round(have / total * 100)}%` : '0%';
+  drawIcons();
+}
+
+async function studentSubmit() {
+  if (!state.student) return;
+  const missing = state.items.filter(i => !state.checks[i]);
+  const body = missing.length
+    ? `<p>없는 물건 <b class="text-coral">${missing.length}개</b>: ${missing.map(esc).join(', ')}</p><p class="mt-2">가방을 한 번 더 확인했나요?</p>`
+    : `<p class="text-mint-deep font-bold">모든 학용품을 챙겼어요!</p>`;
+  const go = await confirmModal(`${state.student.name} 학생, 제출할까요?`, body, '제출하기', '다시 볼게요');
+  if (!go) return;
+
+  const res = await api('submitStudentCheck', [state.student.name, state.student.code, state.checks], '제출하고 있어요');
+  if (!res) return;
+  if (!res.ok) return toast(res.message, 'error');
+
+  toast(res.record.missing.length
+    ? `${res.name} 학생, 제출했어요. 없는 물건은 꼭 챙겨 와요.`
+    : `${res.name} 학생, 모두 챙겼어요. 제출했어요!`);
+  studentLogout();
+}
+
+function studentLogout() {
+  state.student = null;
+  state.items = [];
+  state.checks = {};
+  $('st-items').innerHTML = '';
+  $('st-name').value = '';
+  $('st-code').value = '';
+  $('student-check').classList.add('hidden');
+  $('student-login').classList.remove('hidden');
+}
+
+/* ============================================================
+ *  학부모 조회 모드
+ * ============================================================ */
+async function parentLookup(e) {
+  e.preventDefault();
+  const name = $('pa-name').value.trim();
+  const code = $('pa-code').value.trim();
+  if (!name) return toast('학생 이름을 입력해 주세요.', 'error');
+  if (!/^\d{4}$/.test(code)) return toast('생년월일 4자리를 숫자로 입력해 주세요.', 'error');
+
+  const res = await api('getParentReport', [name, code], '점검 기록을 불러오고 있어요');
+  if (!res) return;
+  if (!res.ok) { $('parent-result').innerHTML = ''; return toast(res.message, 'error'); }
+  renderParent(res);
+}
+
+function renderParent(r) {
+  const box = $('parent-result');
+  state.parentNotice = '';
+
+  if (!r.hasRecord) {
+    box.innerHTML = `
+      <div class="bg-white rounded-[24px] ring-1 ring-line p-8 sm:p-10 text-center">
+        <div class="mx-auto w-14 h-14 rounded-2xl bg-paper flex items-center justify-center">${ico('inbox', 'w-7 h-7 text-ink-mute')}</div>
+        <p class="mt-4 text-xl font-bold">${esc(r.name)} 학생의 점검 기록이 아직 없어요.</p>
+        <p class="mt-1 text-ink-soft text-base">학생이 교실에서 체크를 제출하거나 선생님이 입력하면 여기에 나와요.</p>
+      </div>`;
+    drawIcons();
+    return;
+  }
+
+  const rec = r.record;
+  const when = rec.isToday ? '오늘' : rec.dayLabel;
+  const badge = rec.isToday
+    ? `<span class="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full bg-mint-soft text-mint-deep text-sm font-bold">${ico('calendar-check', 'w-4 h-4')}오늘 점검</span>`
+    : `<span class="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full bg-pencil-soft text-ink text-sm font-bold">${ico('calendar-clock', 'w-4 h-4')}${esc(rec.dayLabel)}에 점검한 기록</span>`;
+
+  let html = `
+    <div class="bg-white rounded-[24px] ring-1 ring-line p-5 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div>
+        <p class="text-2xl sm:text-[28px] font-extrabold tracking-[-0.02em]">${esc(r.name)} 학생</p>
+        <p class="text-ink-soft text-base mt-1 inline-flex items-center gap-1.5">${ico('clock', 'w-4 h-4')}최근 점검 <b class="tnum text-ink font-semibold">${esc(rec.dateText)}</b></p>
+      </div>
+      ${badge}
+    </div>`;
+
+  if (rec.missing.length) {
+    state.parentNotice = `[${r.name}학생 학용품 안내] ${when} 점검 결과 부족한 학용품은 '${rec.missing.join(', ')}'입니다. 빠른 시간 내에 준비해 주시기 바랍니다.`;
+    html += `
+      <div class="bg-coral-soft rounded-[24px] ring-1 ring-coral/25 p-5 sm:p-7">
+        <h3 class="flex items-center gap-2 text-xl sm:text-[22px] font-extrabold text-coral-deep">${ico('triangle-alert', 'w-6 h-6')}준비가 필요해요 <span class="tnum">${rec.missing.length}개</span></h3>
+        <div class="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-3">
+          ${rec.missing.map(i => `
+            <div class="bg-white rounded-2xl border-l-[6px] border-coral ring-1 ring-coral/20 p-4 flex items-center gap-2.5">
+              ${ico('circle-x', 'w-5 h-5 text-coral')}
+              <span class="font-bold text-lg leading-snug">${esc(i)}</span>
+            </div>`).join('')}
+        </div>
+      </div>
+      <div class="bg-white rounded-[24px] ring-1 ring-line p-5 sm:p-7">
+        <h3 class="flex items-center gap-2 text-lg sm:text-xl font-extrabold">${ico('message-square-text', 'w-5 h-5')}준비물 안내</h3>
+        <p class="mt-3 p-4 rounded-xl bg-pencil-soft/70 ring-1 ring-pencil/50 text-base sm:text-[17px] leading-[1.75]">${esc(state.parentNotice)}</p>
+      </div>`;
+  } else {
+    html += `
+      <div class="bg-mint-soft rounded-[24px] ring-1 ring-mint/30 p-7 text-center">
+        <div class="mx-auto w-14 h-14 rounded-full bg-mint text-white flex items-center justify-center">${ico('party-popper', 'w-7 h-7')}</div>
+        <p class="mt-3 text-xl sm:text-2xl font-extrabold text-mint-deep">모든 학용품을 챙겼어요!</p>
+      </div>`;
+  }
+
+  if (rec.have.length) {
+    html += `
+      <div class="bg-white rounded-[24px] ring-1 ring-line p-5 sm:p-7">
+        <h3 class="flex items-center gap-2 text-xl sm:text-[22px] font-extrabold text-mint-deep">${ico('circle-check', 'w-6 h-6')}챙긴 학용품 <span class="tnum">${rec.have.length}개</span></h3>
+        <div class="mt-4 flex flex-wrap gap-2">
+          ${rec.have.map(i => `<span class="inline-flex items-center gap-1.5 h-10 px-3.5 rounded-full bg-mint-soft text-ink font-semibold">${ico('check', 'w-4 h-4 text-mint-deep')}${esc(i)}</span>`).join('')}
+        </div>
+      </div>`;
+  }
+
+  box.innerHTML = html;
+  drawIcons();
+  box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function clearParent() {
+  state.parentNotice = '';
+  $('parent-result').innerHTML = '';
+  $('pa-name').value = '';
+  $('pa-code').value = '';
+}
+
+/* ============================================================
+ *  교사 관리 모드 — 로그인
+ * ============================================================ */
+function teacherOk(res) {
+  if (!res) return false;
+  if (res.auth) { toast(res.message, 'error'); teacherLogout(); return false; }
+  if (!res.ok) { toast(res.message, 'error'); return false; }
+  return true;
+}
+
+async function teacherLogin(e) {
+  e.preventDefault();
+  const pw = $('tc-pw').value;
+  if (!pw) return toast('비밀번호를 입력해 주세요.', 'error');
+  const res = await api('teacherLogin', [pw], '확인하고 있어요');
+  if (!res) return;
+  if (!res.ok) return toast(res.message, 'error');
+  state.token = res.token;
+  $('tc-pw').value = '';
+  $('teacher-login').classList.add('hidden');
+  $('teacher-main').classList.remove('hidden');
+  switchPane('input');
+  await loadDashboard();
+}
+
+async function loadDashboard() {
+  const res = await api('getTeacherDashboard', [state.token], '학급 정보를 불러오고 있어요');
+  if (!teacherOk(res)) return;
+  const prevNo = state.sel > -1 && state.dash ? state.dash.students[state.sel].no : null;
+  state.dash = res;
+  renderRoster();
+  if (prevNo != null) {
+    const i = res.students.findIndex(s => s.no === prevNo);
+    if (i > -1) selectStudent(i); else closeEntry();
+  }
+  renderStats();
+  renderTable();
+  renderItems();
+}
+
+function teacherLogout() {
+  if (state.token) call('teacherLogout', [state.token]).catch(() => {});
+  state.token = null;
+  state.dash = null;
+  state.onlyMissing = false;
+  closeEntry();
+  $('roster').innerHTML = '';
+  $('tc-pw').value = '';
+  $('tc-notice').value = '';
+  ['pw-cur', 'pw-new', 'pw-conf', 'tc-new-item'].forEach(id => { $(id).value = ''; });
+  $('teacher-main').classList.add('hidden');
+  $('teacher-login').classList.remove('hidden');
+}
+
+/* ============================================================
+ *  교사 — 점검 입력
+ * ============================================================ */
+const activeItems = () => state.dash.items.filter(i => i.active).map(i => i.name);
+
+function renderRoster() {
+  const list = state.dash.students;
+  const done = list.filter(s => s.record && s.record.isToday).length;
+  $('roster-count').textContent = `${done} / ${list.length}`;
+  $('roster').innerHTML = list.length ? list.map((s, i) => {
+    const today = s.record && s.record.isToday;
+    const lack = today && s.record.missing.length;
+    const sel = i === state.sel;
+    const cls = sel
+      ? 'bg-ink text-white border-ink-deep'
+      : today ? 'bg-mint-soft text-ink border-mint/40 ring-1 ring-mint/30' : 'bg-white text-ink border-line ring-1 ring-line hover:bg-paper';
+    const mark = today
+      ? `<span class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full ${lack ? 'bg-coral' : 'bg-mint'} text-white flex items-center justify-center ring-2 ring-white">${lack ? '<span class="text-[11px] font-black leading-none">!</span>' : ico('check', 'w-3 h-3')}</span>`
+      : '';
+    return `
+      <button type="button" data-sel="${i}" class="relative h-14 px-2 rounded-xl ${PRESS} ${cls} flex items-center justify-center gap-1.5 text-[15px] sm:text-base font-bold">
+        <span class="tnum text-xs font-semibold ${sel ? 'text-white/60' : 'text-ink-mute'}">${esc(s.no)}</span><span class="truncate">${esc(s.name)}</span>${mark}
+      </button>`;
+  }).join('') : `<p class="col-span-full py-6 text-center text-ink-mute">'학생명단' 시트에 학생을 넣으면 여기에 나와요.</p>`;
+  drawIcons();
+}
+
+function selectStudent(i) {
+  const s = state.dash.students[i];
+  if (!s) return;
+  state.sel = i;
+  const items = activeItems();
+  state.draft = {};
+  if (s.record && s.record.isToday) {
+    items.forEach(it => { state.draft[it] = s.record.missing.indexOf(it) === -1; });
+  } else {
+    items.forEach(it => { state.draft[it] = true; });
+  }
+  $('entry-no').textContent = s.no;
+  $('entry-name').textContent = s.name;
+  $('entry-note').textContent = s.record && s.record.isToday
+    ? `오늘 ${s.record.timeText}에 ${s.record.by === '학생' ? '학생이 제출한' : '입력한'} 기록을 불러왔어요. 고쳐서 저장하면 최신 기록으로 바뀌어요.`
+    : s.record ? `최근 기록은 ${s.record.dayLabel}이에요. 오늘은 아직 입력하지 않았어요.` : '아직 점검 기록이 없어요.';
+  $('entry-empty').classList.add('hidden');
+  $('entry').classList.remove('hidden');
+  renderRoster();
+  renderEntryItems();
+}
+
+function closeEntry() {
+  state.sel = -1;
+  state.draft = {};
+  $('entry').classList.add('hidden');
+  $('entry-empty').classList.remove('hidden');
+}
+
+/** 학용품 카드 1장 (학생 체크·교사 입력 공통) */
+function itemCard(item, idx, on, stampIdx) {
+  const card = on ? 'bg-mint-soft border-mint text-ink' : 'bg-coral-soft border-coral text-ink';
+  const stamp = on
+    ? `<span class="${idx === stampIdx ? 'stamp-in' : ''} absolute top-3 right-3 w-[52px] h-[52px] rounded-full border-[3px] border-mint text-mint-deep bg-white/70 flex flex-col items-center justify-center rotate-[-14deg]">
+         ${ico('check', 'w-5 h-5')}<span class="text-[11px] font-extrabold leading-none mt-0.5">있음</span>
+       </span>`
+    : `<span class="absolute top-3 right-3 w-[52px] h-[52px] rounded-full border-2 border-dashed border-coral/60 text-coral flex items-center justify-center">${ico('x', 'w-6 h-6')}</span>`;
+  const label = on
+    ? `<span class="inline-flex items-center gap-1 text-sm font-bold text-mint-deep">${ico('circle-check', 'w-4 h-4')}있음</span>`
+    : `<span class="inline-flex items-center gap-1 text-sm font-bold text-coral">${ico('circle-x', 'w-4 h-4')}없음</span>`;
+  return `
+    <button type="button" data-idx="${idx}" aria-pressed="${on}" aria-label="${esc(item)} ${on ? '있음' : '없음'}"
+      class="item-card ${PRESS} relative w-full min-h-[136px] rounded-[20px] border-2 ${card} p-4 sm:p-5 flex flex-col justify-between text-left">
+      ${stamp}
+      ${label}
+      <span class="pr-1 text-[19px] sm:text-xl font-bold leading-snug tracking-[-0.01em]">${esc(item)}</span>
+    </button>`;
+}
+
+function renderEntryItems(stampIdx) {
+  const items = activeItems();
+  $('entry-items').innerHTML = items.length
+    ? items.map((item, idx) => itemCard(item, idx, state.draft[item], stampIdx)).join('')
+    : `<p class="col-span-full py-8 text-center text-ink-mute">설정에서 사용할 학용품을 켜 주세요.</p>`;
+
+  const total = items.length;
+  const have = items.filter(i => state.draft[i]).length;
+  $('entry-count').textContent = `${have} / ${total}`;
+  $('entry-bar').style.width = total ? `${Math.round(have / total * 100)}%` : '0%';
+  drawIcons();
+}
+
+function bulkSet(on) {
+  activeItems().forEach(i => { state.draft[i] = on; });
+  renderEntryItems();
+  toast(on ? '모든 학용품을 있음으로 바꿨어요.' : '모든 학용품을 없음으로 바꿨어요.', 'info');
+}
+
+async function saveEntry(goNext) {
+  if (state.sel < 0) return;
+  const s = state.dash.students[state.sel];
+  const res = await api('saveStudentCheck', [state.token, s.no, s.name, state.draft], `${s.name} 학생 기록을 저장하고 있어요`);
+  if (!teacherOk(res)) return;
+  s.record = res.record;
+  toast(res.record.missing.length
+    ? `${s.name} 학생 저장했어요. 부족 ${res.record.missing.length}개`
+    : `${s.name} 학생 저장했어요. 모두 챙김`);
+
+  if (goNext) {
+    const list = state.dash.students;
+    let next = -1;
+    for (let k = 1; k <= list.length; k++) {
+      const j = (state.sel + k) % list.length;
+      if (!(list[j].record && list[j].record.isToday)) { next = j; break; }
+    }
+    if (next === -1) {
+      renderRoster();
+      closeEntry();
+      toast('모든 학생의 오늘 점검을 입력했어요.');
+      return;
+    }
+    selectStudent(next);
+    window.scrollTo({ top: $('entry').offsetTop - 16, behavior: 'smooth' });
+  } else {
+    selectStudent(state.sel);
+  }
+}
+
+/* ============================================================
+ *  교사 — 점검 현황
+ * ============================================================ */
+function renderStats() {
+  const s = state.dash.students;
+  const today = s.filter(x => x.record && x.record.isToday).length;
+  const lacking = s.filter(x => x.record && x.record.missing.length).length;
+  const cells = [
+    { label: '오늘 입력', value: `${today}`, unit: `/ ${s.length}명`, tone: 'text-ink' },
+    { label: '오늘 미입력', value: `${s.length - today}`, unit: '명', tone: 'text-ink-soft' },
+    { label: '부족 물품 있음', value: `${lacking}`, unit: '명', tone: lacking ? 'text-coral' : 'text-ink' },
+    { label: '점검 중인 학용품', value: `${activeItems().length}`, unit: '개', tone: 'text-ink' }
+  ];
+  $('tc-stats').innerHTML = cells.map((c, i) => `
+    <div class="px-5 sm:px-7 py-4 ${i % 2 ? 'border-l' : ''} ${i === 2 ? 'md:border-l' : ''} ${i > 1 ? 'border-t md:border-t-0' : ''} border-line">
+      <p class="text-sm font-semibold text-ink-mute">${c.label}</p>
+      <p class="mt-0.5 tnum"><span class="text-[28px] font-extrabold tracking-[-0.02em] ${c.tone}">${c.value}</span><span class="ml-1 text-base font-semibold text-ink-soft">${c.unit}</span></p>
+    </div>`).join('');
+}
+
+function statusBadge(rec) {
+  if (!rec) return `<span class="inline-flex items-center gap-1.5 h-8 px-3 rounded-full bg-paper ring-1 ring-line text-ink-mute text-sm font-semibold">${ico('minus', 'w-4 h-4')}미입력</span>`;
+  const by = rec.by ? `<span class="font-medium opacity-75">${rec.by === '학생' ? '학생 제출' : '교사 입력'}</span>` : '';
+  if (rec.isToday) return `<span class="inline-flex items-center gap-1.5 h-8 px-3 rounded-full bg-mint-soft text-mint-deep text-sm font-bold tnum whitespace-nowrap">${ico('check', 'w-4 h-4')}오늘 ${esc(rec.timeText)} ${by}</span>`;
+  return `<span class="inline-flex items-center gap-1.5 h-8 px-3 rounded-full bg-pencil-soft text-ink text-sm font-semibold whitespace-nowrap">${ico('history', 'w-4 h-4')}${esc(rec.dayLabel)} ${by}</span>`;
+}
+
+function studentNotice(s) {
+  const when = s.record.isToday ? '오늘' : s.record.dayLabel;
+  return `[${s.name}학생 학용품 안내] ${when} 점검 결과 부족한 학용품은 '${s.record.missing.join(', ')}'입니다.`;
+}
+
+function renderTable() {
+  const f = $('tc-filter');
+  f.className = `h-11 px-4 rounded-xl inline-flex items-center gap-1.5 text-[15px] font-bold ${PRESS} ` +
+    (state.onlyMissing ? 'bg-coral text-white border-coral-deep' : 'bg-white text-coral-deep ring-1 ring-coral/30 border-coral/30 hover:bg-coral-soft');
+  f.innerHTML = state.onlyMissing ? `${ico('users', 'w-4 h-4')}전체 학생 보기` : `${ico('list-filter', 'w-4 h-4')}부족한 학생만 보기`;
+
+  const list = state.dash.students.filter(s => !state.onlyMissing || (s.record && s.record.missing.length));
+  const emptyMsg = state.onlyMissing ? '부족한 물품이 있는 학생이 없어요.' : "'학생명단' 시트에 학생을 추가해 주세요.";
+
+  $('tc-cards').innerHTML = list.length ? list.map(s => {
+    const idx = state.dash.students.indexOf(s);
+    const rec = s.record;
+    let body = '';
+    if (rec && rec.missing.length) {
+      body = `<div class="mt-2.5 flex flex-wrap gap-1.5">${rec.missing.map(m => `<span class="h-7 px-2.5 inline-flex items-center rounded-lg bg-coral-soft text-coral-deep text-sm font-semibold">${esc(m)}</span>`).join('')}</div>
+        <button type="button" data-copy="${idx}" class="mt-3 w-full h-11 rounded-xl inline-flex items-center justify-center gap-1.5 text-[15px] font-bold text-ink bg-pencil ${PRESS} border-pencil-deep">${ico('copy', 'w-4 h-4')}${esc(s.name)} 안내 문구 복사</button>`;
+    } else if (rec) {
+      body = `<p class="mt-2 inline-flex items-center gap-1.5 text-[15px] font-semibold text-mint-deep">${ico('circle-check', 'w-4 h-4')}모두 챙김</p>`;
+    }
+    return `
+      <div class="px-5 py-4">
+        <div class="flex items-center justify-between gap-2">
+          <p class="font-bold"><span class="tnum mr-2 text-sm font-semibold text-ink-mute">${esc(s.no)}</span>${esc(s.name)}${rec && rec.missing.length ? `<span class="tnum ml-2 text-coral font-extrabold">${rec.missing.length}개 부족</span>` : ''}</p>
+          ${statusBadge(rec)}
+        </div>
+        ${body}
+      </div>`;
+  }).join('') : `<p class="py-12 text-center text-ink-mute">${emptyMsg}</p>`;
+
+  if (!list.length) {
+    $('tc-table').innerHTML = `<tr><td colspan="5" class="py-12 text-center text-ink-mute">${emptyMsg}</td></tr>`;
+  } else {
+    $('tc-table').innerHTML = list.map(s => {
+      const idx = state.dash.students.indexOf(s);
+      const rec = s.record;
+      let missingCell = '<span class="text-ink-mute">-</span>';
+      let copyCell = '';
+      if (rec && rec.missing.length) {
+        missingCell = `<div class="flex flex-wrap items-center gap-1.5">
+          <span class="tnum mr-1 text-base font-extrabold text-coral">${rec.missing.length}개</span>
+          ${rec.missing.map(m => `<span class="h-7 px-2.5 inline-flex items-center rounded-lg bg-coral-soft text-coral-deep text-sm font-semibold">${esc(m)}</span>`).join('')}
+        </div>`;
+        copyCell = `<button type="button" data-copy="${idx}" aria-label="${esc(s.name)} 안내 문구 복사"
+          class="h-9 px-3 rounded-lg inline-flex items-center gap-1 text-sm font-bold text-ink bg-pencil ${PRESS} border-pencil-deep">${ico('copy', 'w-4 h-4')}복사</button>`;
+      } else if (rec) {
+        missingCell = `<span class="inline-flex items-center gap-1.5 font-semibold text-mint-deep">${ico('circle-check', 'w-4 h-4')}모두 챙김</span>`;
+      }
+      return `
+        <tr class="hover:bg-paper/70">
+          <td class="py-3.5 pl-5 sm:pl-7 pr-2 tnum font-semibold text-ink-mute">${esc(s.no)}</td>
+          <td class="py-3.5 px-2 font-bold">${esc(s.name)}</td>
+          <td class="py-3.5 px-2">${statusBadge(rec)}</td>
+          <td class="py-3.5 px-2">${missingCell}</td>
+          <td class="py-3.5 pr-5 sm:pr-7 pl-2 text-right">${copyCell}</td>
+        </tr>`;
+    }).join('');
+  }
+
+  const count = {};
+  state.dash.students.forEach(s => { if (s.record) s.record.missing.forEach(m => { count[m] = (count[m] || 0) + 1; }); });
+  const sorted = Object.keys(count).sort((a, b) => count[b] - count[a]);
+  const max = sorted.length ? count[sorted[0]] : 1;
+  $('tc-shortage').innerHTML = sorted.length
+    ? `<div class="mt-2 pt-5 border-t border-line">
+        <p class="text-base font-bold mb-3">물품별 부족 인원</p>
+        <div class="grid sm:grid-cols-2 gap-x-8 gap-y-2.5">
+          ${sorted.map(k => `
+            <div class="flex items-center gap-3">
+              <span class="w-28 shrink-0 truncate text-[15px] font-semibold">${esc(k)}</span>
+              <span class="flex-1 h-2.5 rounded-full bg-paper overflow-hidden"><span class="block h-full rounded-full bg-coral" style="width:${Math.round(count[k] / max * 100)}%"></span></span>
+              <span class="w-10 text-right tnum text-[15px] font-bold text-coral-deep">${count[k]}명</span>
+            </div>`).join('')}
+        </div>
+      </div>`
+    : '';
+  drawIcons();
+}
+
+function buildBulkNotice() {
+  const d = state.dash;
+  const lacking = d.students.filter(s => s.record && s.record.missing.length);
+  if (!lacking.length) {
+    return `[학용품 준비 안내] ${d.today} 점검 결과, 모든 학생이 학용품을 잘 챙기고 있습니다. 가정에서의 관심에 감사드립니다.`;
+  }
+  const lines = lacking.map(s =>
+    `- ${s.name}: ${s.record.missing.join(', ')}${s.record.isToday ? '' : ` (${s.record.dayLabel} 점검)`}`);
+  return [
+    `[학용품 준비 안내] ${d.today} 학용품 점검 결과`,
+    '아래 학생은 부족한 학용품을 챙겨 보내 주세요.',
+    '',
+    ...lines,
+    '',
+    '가정에서의 협조에 감사드립니다.'
+  ].join('\n');
+}
+
+/* ============================================================
+ *  교사 — 설정
+ * ============================================================ */
+function renderItems() {
+  const items = state.dash.items;
+  $('tc-items').innerHTML = items.length ? items.map(i => `
+    <div class="flex items-center justify-between gap-3 py-2.5">
+      <div class="flex items-center gap-3 min-w-0">
+        <span class="w-8 shrink-0 tnum text-sm font-semibold text-ink-mute text-right">${esc(i.no)}</span>
+        <span class="font-semibold truncate ${i.active ? 'text-ink' : 'text-ink-mute line-through decoration-2'}">${esc(i.name)}</span>
+      </div>
+      <button type="button" data-no="${esc(i.no)}" aria-pressed="${i.active}"
+        class="item-toggle shrink-0 w-[104px] h-10 rounded-lg inline-flex items-center justify-center gap-1 text-sm font-bold ${PRESS} ${i.active ? 'bg-mint text-white border-mint-deep' : 'bg-paper text-ink-mute ring-1 ring-line border-line'}">
+        ${i.active ? ico('eye', 'w-4 h-4') + '사용 (O)' : ico('eye-off', 'w-4 h-4') + '미사용 (X)'}
+      </button>
+    </div>`).join('')
+    : '<p class="text-center text-ink-mute py-8">등록된 학용품이 없어요. 위에서 추가해 주세요.</p>';
+  drawIcons();
+}
+
+function afterItemsChange(items) {
+  state.dash.items = items;
+  renderItems();
+  if (state.sel > -1) selectStudent(state.sel);
+}
+
+async function addItem(e) {
+  e.preventDefault();
+  const name = $('tc-new-item').value.trim();
+  if (!name) return toast('추가할 학용품 이름을 입력해 주세요.', 'error');
+  const res = await api('addSupplyItem', [state.token, name], '학용품을 추가하고 있어요');
+  if (!teacherOk(res)) return;
+  $('tc-new-item').value = '';
+  afterItemsChange(res.items);
+  toast(res.message);
+}
+
+async function toggleItem(no) {
+  const res = await api('toggleSupplyItem', [state.token, no], '바꾸고 있어요');
+  if (!teacherOk(res)) return;
+  afterItemsChange(res.items);
+  toast(res.message, 'info');
+}
+
+async function changePassword(e) {
+  e.preventDefault();
+  const cur = $('pw-cur').value, nw = $('pw-new').value, conf = $('pw-conf').value;
+  if (!cur || !nw || !conf) return toast('세 칸을 모두 입력해 주세요.', 'error');
+  if (nw.trim().length < 4) return toast('새 비밀번호는 4자 이상으로 정해 주세요.', 'error');
+  if (nw !== conf) return toast('새 비밀번호와 확인 값이 서로 달라요.', 'error');
+  const res = await api('updateTeacherPassword', [state.token, cur, nw, conf], '비밀번호를 바꾸고 있어요');
+  if (!teacherOk(res)) return;
+  ['pw-cur', 'pw-new', 'pw-conf'].forEach(id => { $(id).value = ''; });
+  toast(res.message);
+}
+
+/* ============================================================
+ *  이벤트 연결
+ * ============================================================ */
+(function setToday() {
+  const d = new Date();
+  const days = ['일', '월', '화', '수', '목', '금', '토'];
+  $('today-label').textContent = `${d.getMonth() + 1}월 ${d.getDate()}일 ${days[d.getDay()]}요일`;
+})();
+
+document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+document.querySelectorAll('.pane-btn').forEach(b => b.addEventListener('click', () => switchPane(b.dataset.pane)));
+document.querySelectorAll('.code-input').forEach(el =>
+  el.addEventListener('input', () => { el.value = el.value.replace(/\D/g, '').slice(0, 4); }));
+
+// 학생
+$('student-login-form').addEventListener('submit', studentLogin);
+$('st-logout').addEventListener('click', () => { studentLogout(); toast('다음 친구가 이름과 생일을 입력해 주세요.', 'info'); $('st-name').focus(); });
+$('st-submit').addEventListener('click', studentSubmit);
+$('st-items').addEventListener('click', e => {
+  const card = e.target.closest('.item-card');
+  if (!card) return;
+  const idx = Number(card.dataset.idx);
+  const item = state.items[idx];
+  state.checks[item] = !state.checks[item];
+  renderStudentItems(state.checks[item] ? idx : -1);
+});
+
+// 학부모
+$('parent-form').addEventListener('submit', parentLookup);
+
+// 교사 — 공통
+$('teacher-login-form').addEventListener('submit', teacherLogin);
+$('tc-refresh').addEventListener('click', loadDashboard);
+$('tc-logout').addEventListener('click', () => { teacherLogout(); toast('로그아웃했어요.', 'info'); });
+
+// 교사 — 점검 입력
+$('roster').addEventListener('click', e => {
+  const b = e.target.closest('[data-sel]');
+  if (b) selectStudent(Number(b.dataset.sel));
+});
+$('entry-items').addEventListener('click', e => {
+  const card = e.target.closest('.item-card');
+  if (!card) return;
+  const idx = Number(card.dataset.idx);
+  const item = activeItems()[idx];
+  state.draft[item] = !state.draft[item];
+  renderEntryItems(state.draft[item] ? idx : -1);
+});
+$('bulk-on').addEventListener('click', () => bulkSet(true));
+$('bulk-off').addEventListener('click', () => bulkSet(false));
+$('entry-save').addEventListener('click', () => saveEntry(false));
+$('entry-save-next').addEventListener('click', () => saveEntry(true));
+
+// 교사 — 점검 현황
+$('tc-filter').addEventListener('click', () => { state.onlyMissing = !state.onlyMissing; renderTable(); });
+['tc-table', 'tc-cards'].forEach(id => $(id).addEventListener('click', e => {
+  const btn = e.target.closest('[data-copy]');
+  if (btn) copyText(studentNotice(state.dash.students[Number(btn.dataset.copy)]));
+}));
+$('tc-make-notice').addEventListener('click', () => { $('tc-notice').value = buildBulkNotice(); toast('안내 문구를 만들었어요.', 'info'); });
+$('tc-copy-notice').addEventListener('click', () => {
+  if (!$('tc-notice').value.trim()) $('tc-notice').value = buildBulkNotice();
+  copyText($('tc-notice').value);
+});
+
+// 교사 — 설정
+$('tc-add-form').addEventListener('submit', addItem);
+$('tc-items').addEventListener('click', e => {
+  const btn = e.target.closest('.item-toggle');
+  if (btn) toggleItem(btn.dataset.no);
+});
+$('tc-pw-form').addEventListener('submit', changePassword);
+
+// 시작 탭: 웹 앱 주소 끝에 ?tab=parent 처럼 붙이면 그 화면으로 열려요 (기본: 학생 체크)
+const startTab = t => switchTab(['student', 'parent', 'teacher'].indexOf(t) > -1 ? t : 'student');
+if (IN_GAS && google.script.url) {
+  startTab();
+  google.script.url.getLocation(loc => { const t = (loc.parameter || {}).tab; if (t && t !== state.tab) startTab(t); });
+} else {
+  let t = '';
+  try { t = new URLSearchParams(location.search).get('tab') || ''; } catch (e) {}
+  startTab(t);
+}
+drawIcons();
+</script>
+</body>
+</html>
